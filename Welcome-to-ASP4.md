@@ -1,5 +1,3 @@
-
-
 ## What is ASP4?
 
 ASP4 is a **Classic ASP/VBScript to Python transpiler and runtime**. It allows you to run legacy VBScript-based ASP applications on a modern Python environment without rewriting your code. ASP4 provides:
