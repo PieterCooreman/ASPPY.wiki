@@ -124,6 +124,9 @@ ASP4 ships with a set of native modules that address the gaps Classic ASP develo
 - **`ASP4.pdf`** — generate PDF documents server-side, a capability Classic ASP never had natively
 - **`ASP4.image`** — manipulate images server-side: resize, crop, convert formats and more
 - **`ASP4.JSON`** — parse and produce JSON natively, essential for modern web applications and APIs
+- **`ASP4.pop3`** — connect and read a pop3-enabled mailbox
+- **`ASP4.imap`** — connect and read an imap-enabled mailbox
+
 
 These modules make ASP4 a genuinely capable modern web platform, not simply a preservation effort. Existing Classic ASP code runs unchanged, and new code can take advantage of these modules immediately — no third-party components, no COM registration, no legacy ActiveX dependencies.
 
