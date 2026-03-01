@@ -60,7 +60,7 @@ This means:
 
 ---
 
-## Platform Independence — Windows, Linux and macOS
+## Platform Independence — Windows, Linux, Android and macOS
 
 Because ASP4 is built on Python, it is not tied to any operating system. This opens up hosting scenarios that were never previously possible for Classic ASP:
 
