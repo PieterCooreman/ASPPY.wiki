@@ -105,6 +105,30 @@ When Microsoft eventually removes VBScript from Windows in Phase 3, IIS-hosted C
 
 ---
 
+## ASP4 Picks Up Where Classic ASP Left Off
+
+ASP4 is not just a compatibility layer — it also extends Classic ASP with features that developers always wished were there but Microsoft never added.
+
+### Extended Request and Response Objects
+
+Classic ASP's `Request` and `Response` objects were functional but limited, especially around file handling. ASP4 adds two long-missing capabilities:
+
+- **`Request.Files`** — a straightforward way to access uploaded files from a multipart form submission. Classic ASP required third-party components or complex workarounds to handle file uploads. In ASP4 this is built in.
+- **`Response.File`** — a single method to flush any file directly to the browser, handling headers, content type, and binary streaming automatically. Sending a file for download in Classic ASP required cumbersome binary stream workarounds. In ASP4 it is one line.
+
+### New Built-in Modules
+
+ASP4 ships with a set of native modules that address the gaps Classic ASP developers have always worked around with third-party ActiveX components or external tools:
+
+- **`ASP4.zip`** — create and extract ZIP archives directly from ASP code, with no external dependencies
+- **`ASP4.pdf`** — generate PDF documents server-side, a capability Classic ASP never had natively
+- **`ASP4.image`** — manipulate images server-side: resize, crop, convert formats and more
+- **`ASP4.JSON`** — parse and produce JSON natively, essential for modern web applications and APIs
+
+These modules make ASP4 a genuinely capable modern web platform, not simply a preservation effort. Existing Classic ASP code runs unchanged, and new code can take advantage of these modules immediately — no third-party components, no COM registration, no legacy ActiveX dependencies.
+
+---
+
 ## Summary
 
 | | Classic ASP on IIS (native) | Classic ASP via ASP4 |
@@ -118,5 +142,8 @@ When Microsoft eventually removes VBScript from Windows in Phase 3, IIS-hosted C
 | Works with existing IIS setup | ✅ Yes | ✅ Yes (via ARR proxy) |
 | Works with nginx / Apache | ❌ No | ✅ Yes |
 | Handles static files, PHP, ASPX | ✅ Yes | ✅ Yes (proxy handles these) |
+| Request.Files (native upload handling) | ❌ No | ✅ Yes |
+| Response.File (native file flushing) | ❌ No | ✅ Yes |
+| Built-in ZIP, PDF, image, JSON modules | ❌ No | ✅ Yes |
 
 ASP4 is not a workaround — it is a forward-compatible replacement engine that lets Classic ASP applications outlive the platform they were built on.
