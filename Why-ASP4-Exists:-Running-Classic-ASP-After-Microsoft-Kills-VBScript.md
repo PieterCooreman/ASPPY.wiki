@@ -66,11 +66,21 @@ Because ASP4 is built on Python, it is not tied to any operating system. This op
 
 | Platform | Web Server | ASP4 |
 |----------|-----------|------|
-| Windows | IIS | ✅ |
-| Linux | nginx or Apache | ✅ |
-| macOS | Any HTTP server | ✅ |
+| Windows | IIS, Apache, nginx | ✅ |
+| Linux | nginx, Apache | ✅ |
+| macOS | nginx, Apache | ✅ |
+| Android | KSWEB, Servers Ultimate, UserLAnd + nginx | ✅ |
 
 A Classic ASP application that today runs on a Windows Server with IIS can tomorrow be migrated to a Linux cloud instance at a fraction of the hosting cost — with zero changes to the ASP code. Developers on macOS can run and test Classic ASP applications locally without needing a Windows machine or a VM.
+
+Android support is a particularly striking example of just how platform-independent ASP4 is. Python runs on Android via environments like Termux or UserLAnd, and several web server applications are available for Android:
+
+- **KSWEB** — a full-featured web server app for Android supporting nginx, Apache, and PHP
+- **Servers Ultimate** — a flexible server suite for Android supporting Apache, nginx and many other protocols
+- **Termux + nginx/Apache** — Termux provides a full Linux-like environment on Android where nginx or Apache can be installed and run alongside ASP4 via Python
+- **UserLAnd** — runs a full Linux distribution on Android without root, enabling standard nginx or Apache setups
+
+This means a Classic ASP application can technically be developed, tested, or even served from an Android device — something that was never conceivable with native Classic ASP on Windows.
 
 This platform independence is a second major reason ASP4 was created, entirely separate from the VBScript deprecation issue. It fundamentally changes where Classic ASP can run.
 
@@ -102,6 +112,7 @@ When Microsoft eventually removes VBScript from Windows in Phase 3, IIS-hosted C
 | Depends on Windows VBScript | ✅ Yes | ❌ No |
 | Survives Phase 3 removal | ❌ No | ✅ Yes |
 | Runs on Linux and macOS | ❌ No | ✅ Yes |
+| Runs on Android | ❌ No | ✅ Yes |
 | Built on Python | ❌ No | ✅ Yes |
 | Code changes required | — | None |
 | Works with existing IIS setup | ✅ Yes | ✅ Yes (via ARR proxy) |
