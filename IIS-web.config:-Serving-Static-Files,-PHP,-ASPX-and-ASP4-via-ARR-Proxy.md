@@ -1,5 +1,3 @@
-# IIS web.config: Serving Static Files, PHP, ASPX and ASP4 via ARR Proxy
-
 ## Overview
 
 This wiki explains a flexible IIS `web.config` setup that allows a single IIS site to simultaneously serve:
