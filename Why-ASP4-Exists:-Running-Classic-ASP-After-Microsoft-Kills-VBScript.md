@@ -48,12 +48,31 @@ For many businesses, rewriting these applications from scratch in a modern langu
 
 ASP4 is a self-contained Classic ASP execution engine that runs **independently of the Windows VBScript component**. It bundles its own VBScript interpreter, meaning it does not depend on Windows to provide `vbscript.dll`.
 
+Crucially, ASP4 is **built entirely in Python**. Python runs on Windows, Linux, and macOS — which means ASP4 does too. This is a fundamental architectural decision that makes ASP4 truly platform-independent. A Classic ASP application can now be hosted on a Linux VPS, a macOS development machine, or a Windows Server, without any changes to the ASP code itself.
+
 This means:
 
 - Classic ASP applications continue to run unchanged, even after Microsoft removes VBScript from Windows
 - No rewrite of existing ASP code is required
-- ASP4 runs as a standalone HTTP server (on port 8080 by default), sitting behind IIS as a reverse proxy
-- IIS handles everything else — static files, PHP, ASPX — and transparently forwards `.asp` requests to ASP4
+- ASP4 runs on **Windows, Linux and macOS** — anywhere Python runs
+- ASP4 runs as a standalone HTTP server (on port 8080 by default), sitting behind a reverse proxy such as IIS, nginx, or Apache
+- The proxy handles everything else — static files, PHP, ASPX — and transparently forwards `.asp` requests to ASP4
+
+---
+
+## Platform Independence — Windows, Linux and macOS
+
+Because ASP4 is built on Python, it is not tied to any operating system. This opens up hosting scenarios that were never previously possible for Classic ASP:
+
+| Platform | Web Server | ASP4 |
+|----------|-----------|------|
+| Windows | IIS | ✅ |
+| Linux | nginx or Apache | ✅ |
+| macOS | Any HTTP server | ✅ |
+
+A Classic ASP application that today runs on a Windows Server with IIS can tomorrow be migrated to a Linux cloud instance at a fraction of the hosting cost — with zero changes to the ASP code. Developers on macOS can run and test Classic ASP applications locally without needing a Windows machine or a VM.
+
+This platform independence is a second major reason ASP4 was created, entirely separate from the VBScript deprecation issue. It fundamentally changes where Classic ASP can run.
 
 ---
 
@@ -70,6 +89,8 @@ Browser → IIS (port 80/443)
               └─ *.asp   → ASP4 (port 8080)
 ```
 
+On Linux or macOS, nginx or Apache fills the same role as IIS — proxying `.asp` requests to ASP4 on port 8080 while handling everything else natively.
+
 When Microsoft eventually removes VBScript from Windows in Phase 3, IIS-hosted Classic ASP applications protected by this setup will continue running without interruption.
 
 ---
@@ -80,8 +101,11 @@ When Microsoft eventually removes VBScript from Windows in Phase 3, IIS-hosted C
 |---|---|---|
 | Depends on Windows VBScript | ✅ Yes | ❌ No |
 | Survives Phase 3 removal | ❌ No | ✅ Yes |
+| Runs on Linux and macOS | ❌ No | ✅ Yes |
+| Built on Python | ❌ No | ✅ Yes |
 | Code changes required | — | None |
 | Works with existing IIS setup | ✅ Yes | ✅ Yes (via ARR proxy) |
-| Handles static files, PHP, ASPX | ✅ Yes | ✅ Yes (IIS still handles these) |
+| Works with nginx / Apache | ❌ No | ✅ Yes |
+| Handles static files, PHP, ASPX | ✅ Yes | ✅ Yes (proxy handles these) |
 
 ASP4 is not a workaround — it is a forward-compatible replacement engine that lets Classic ASP applications outlive the platform they were built on.
