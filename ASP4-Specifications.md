@@ -1,3 +1,7 @@
+# ASP4 - Classic ASP/VBScript to Python Transpiler
+
+ASP4 is a Python-based runtime that executes Classic ASP (VBScript) pages. It provides compatibility with most VBScript built-in functions, the Classic ASP object model (Request, Response, Session, Application, Server), and various COM components commonly used in legacy ASP applications.
+
 ## Platform Support
 
 ASP4 works on:
@@ -15,11 +19,21 @@ The following Python libraries are required:
 | fpdf2 | PDF generation (`pip install fpdf2`) |
 | bcrypt | Password hashing (`pip install bcrypt`) |
 | Pillow | Image processing (`pip install pillow`) |
+| pyodbc | Access/Excel/ODBC database providers (`pip install pyodbc`) |
+| certifi (optional) | TLS CA bundle for MSXML HTTP (`pip install certifi`) |
 | zipfile (built-in) | ZIP file handling |
 
 ---
 
 # VBScript Built-in Functions
+
+Compatibility notes for built-ins:
+
+- ASP4 targets practical Classic ASP/VBScript compatibility, but does not guarantee byte-for-byte parity with IIS VBScript for every edge case.
+- The function lists below describe the exposed runtime surface; behavior can still differ in locale, coercion, error wording, and edge conditions.
+- Functions implemented through compatibility shims/stubs (for example formatting/script-engine helpers) are intended for app portability, not strict engine emulation.
+- SQL/dialect translation is intentionally out of scope; database commands are executed as provided by the script and underlying provider/driver.
+- If exact behavior matters for a critical path, validate with your app-specific regression tests.
 
 ## String Functions
 
@@ -118,8 +132,8 @@ The following Python libraries are required:
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `vbSunday | Sunday |
-| `vbMonday`` | 1 | 2 | Monday |
+| `vbSunday` | 1 | Sunday |
+| `vbMonday` | 2 | Monday |
 | `vbTuesday` | 3 | Tuesday |
 | `vbWednesday` | 4 | Wednesday |
 | `vbThursday` | 5 | Thursday |
@@ -159,6 +173,8 @@ The following Python libraries are required:
 
 ## Format Functions
 
+Note: formatting functions are compatibility-focused and may differ from IIS under some locale/regional settings.
+
 | Function | Description |
 |----------|-------------|
 | `FormatNumber(expression[, numdigitsafterdecimal[, includeleadingdigit[, useparensfornegativenumbers[, groupdigits]]]])` | Formats a number |
@@ -168,6 +184,8 @@ The following Python libraries are required:
 ---
 
 ## Information Functions
+
+Note: type/coercion semantics generally follow VBScript, but may differ in edge cases involving Empty/Null/Nothing and host objects.
 
 | Function | Description |
 |----------|-------------|
@@ -236,6 +254,17 @@ The following Python libraries are required:
 | `ASP4ListAspPages()` | Lists all .asp pages under docroot |
 | `ASP4Run(virtual_path)` | Runs another ASP page and captures output |
 
+### Supported `Server.CreateObject` ProgIDs
+
+- `Scripting.Dictionary`
+- `Scripting.FileSystemObject`
+- `ADODB.Connection`, `ADODB.Recordset`, `ADODB.Command`, `ADODB.Stream`
+- `VBScript.RegExp` / `RegExp`
+- `MSXML2.ServerXMLHTTP`, `MSXML2.XMLHTTP`, `MSXML2.DOMDocument` (incl. `.3.0`/`.6.0` aliases)
+- `Microsoft.XMLDOM`, `MSXML.DOMDocument`
+- `CDO.Message`, `CDOSYS.Message`
+- `ASP4.POP3`, `ASPPY.POP3`, `ASP4.IMAP`, `ASPPY.IMAP`
+
 ---
 
 ## Request Object
@@ -245,7 +274,7 @@ The following Python libraries are required:
 | Property | Description |
 |----------|-------------|
 | `QueryString` | NameValueCollection of query string parameters |
-| `Form` | NameValueCollection of form POST data |
+| `Form` | NameValueCollection of form data parsed from `POST` only |
 | `Cookies` | NameValueCollection of cookies |
 | `ServerVariables` | NameValueCollection of server variables |
 | `TotalBytes` | Total bytes in request body |
@@ -257,6 +286,14 @@ The following Python libraries are required:
 | Method | Description |
 |--------|-------------|
 | `BinaryRead(count)` | Reads raw bytes from request body |
+
+### HTTP methods and body parsing
+
+- ASP4 passes through HTTP methods to ASP pages without a verb allow-list.
+- `Request.ServerVariables("REQUEST_METHOD")` returns the incoming verb string (for example: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `OPTIONS`).
+- `Request.Form` is parsed for `POST` with supported form encodings (`application/x-www-form-urlencoded`, `multipart/form-data`).
+- For non-`POST` bodies (`PUT`, `DELETE`, `PATCH`, etc.), read raw bytes via `Request.BinaryRead(...)`; `Request.Form` remains empty.
+- `Request.TotalBytes` reflects the request body size for any method.
 
 ### Request.Files Collection
 
@@ -352,7 +389,7 @@ Response.Write Request.Files.Count
 | `SessionID` | Unique session identifier |
 | `Timeout` | Session timeout in minutes |
 | `Contents` | Collection of session variables |
-| `StaticObjects` | Collection of application-scoped objects |
+| `StaticObjects` | Collection of session-scoped objects |
 
 ### Methods
 
@@ -386,12 +423,16 @@ Response.Write Request.Files.Count
 
 The ASP4 object provides additional functionality beyond classic ASP.
 
+It is available as global `ASP4` in script scope.
+
 ### JSON
 
 ```vbscript
 ASP4.JSON.Encode(value[, pretty])  ' Returns JSON string
 ASP4.JSON.Decode(json_string)      ' Returns VBScript value
 ```
+
+Note: member access is case-insensitive in VBScript; runtime members are exposed as `json`, `zip`, `image`, `crypto`, `pdf`.
 
 ### ZIP
 
@@ -605,6 +646,19 @@ Set conn = Server.CreateObject("ADODB.Connection")
 | `CommitTrans()` | Commits transaction |
 | `RollbackTrans()` | Rolls back transaction |
 
+Connection string notes:
+
+- Execution support is currently SQLite (`sqlite3`), Access (`pyodbc` + Access ODBC driver), Excel (`pyodbc` + Excel ODBC driver), and generic ODBC (`pyodbc`) in this runtime.
+- ASP4 now parses and classifies common legacy ADO connection string families (Access, SQL Server, ODBC, MySQL, Oracle, PostgreSQL) so unsupported providers fail with explicit migration guidance instead of generic errors.
+- For SQLite, use `Provider=SQLite;Data Source=<path>` (or `Provider=SQLite;Database=<path>`), or a bare file path.
+- For Access, use legacy Access-style strings (`Provider=Microsoft.Jet.OLEDB.4.0` / `Provider=Microsoft.ACE.OLEDB.12.0`) with `Data Source=<path to .mdb/.accdb>`.
+- For Excel, use legacy Excel-style strings (for example `Provider=Microsoft.ACE.OLEDB.12.0;Data Source=<path>;Extended Properties="Excel 12.0 Xml;HDR=YES;IMEX=1";`).
+- Excel support is currently read-only in ASP4 (`SELECT` queries only).
+- For ODBC, use `DSN=...;Uid=...;Pwd=...;` or `Driver={...};Server=...;Database=...;Uid=...;Pwd=...;`.
+- PostgreSQL is supported via ODBC (`Provider=PostgreSQL;Server=...;Database=...;User Id=...;Password=...;Port=5432;`) or explicit `Driver={PostgreSQL ...}` / `DSN=...`.
+- SQL dialect translation is not performed; application SQL is executed as-is by the selected provider/driver.
+- Internally, provider adapters now use a registry + capability flags, so future DBMS support can be added as pluggable adapters without changing the ADO surface API.
+
 ## ADODB.Recordset
 
 ```vbscript
@@ -625,10 +679,38 @@ Set rs = Server.CreateObject("ADODB.Recordset")
 | `MoveNext()` | Moves to next record |
 | `MovePrevious()` | Moves to previous record |
 | `Move(n)` | Moves n records |
-| `AddNew([field_list[, values]])` | Adds new record |
-| `Update([fields[, values]])` | Updates record |
+| `AddNew()` | Starts insert mode for a new record |
+| `Update()` | Commits pending field changes |
 | `Delete()` | Deletes current record |
 | `Resync` | Resyncs with database |
+
+## ADODB.Command
+
+```vbscript
+Set cmd = Server.CreateObject("ADODB.Command")
+```
+
+| Property/Method | Description |
+|----------------|-------------|
+| `ActiveConnection` | Connection used for execution |
+| `CommandText` | SQL command text |
+| `CommandType` | Command type (text) |
+| `Parameters` | Parameters collection |
+| `CreateParameter(...)` | Creates a parameter object |
+| `Execute(...)` | Executes command and returns a recordset |
+
+## ADODB.Parameter / Parameters
+
+| Property/Method | Description |
+|----------------|-------------|
+| `Name` | Parameter name |
+| `Type` | ADO type constant |
+| `Direction` | Direction (`adParamInput`, etc.) |
+| `Size` | Declared size |
+| `Value` | Parameter value |
+| `Parameters.Append(param)` | Adds parameter |
+| `Parameters.Item(name_or_index)` | Gets parameter |
+| `Parameters.Count` | Number of parameters |
 
 ## ADODB.Stream
 
@@ -725,11 +807,88 @@ Set msg = Server.CreateObject("CDO.Message")
 | `HTMLBody` | HTML body |
 | `TextBody` | Plain text body |
 | `BodyPart` | Body part object |
-| `Attachments` | Attachments collection |
 | `Configuration` | Configuration object |
+| `DisableSend` | If True, `Send()` is no-op success |
 | `AddAttachment(url)` | Adds attachment |
-| `AddBodyPart(url[, content_type])` | Adds body part |
 | `Send()` | Sends the message |
+
+## ASP4.POP3
+
+```vbscript
+Set pop = Server.CreateObject("ASP4.POP3")
+```
+
+| Method | Description |
+|--------|-------------|
+| `Connect/Open(host[, port[, use_ssl[, timeout]]])` | Connects to POP3 server |
+| `Login(user, pass)` | Authenticates |
+| `Stat()` | Returns message count and mailbox size |
+| `List()` | Returns message listing |
+| `UIDL([msg_num])` | UID listing or UID for one message |
+| `Retr/GetMessage(msg_num)` | Fetches a message object |
+| `Delete/Dele(msg_num)` | Marks message for deletion |
+| `DeleteAll()` | Marks all for deletion |
+| `Quit/Close()` | Closes connection |
+
+## ASP4.IMAP
+
+```vbscript
+Set imap = Server.CreateObject("ASP4.IMAP")
+```
+
+| Method | Description |
+|--------|-------------|
+| `Connect/Open(host[, port[, use_ssl[, timeout]]])` | Connects to IMAP server |
+| `Login(user, pass)` | Authenticates |
+| `Select([folder[, readonly]])` | Selects mailbox |
+| `Search([criteria])` | Finds messages by sequence number |
+| `SearchUID([criteria])` | Finds messages by UID |
+| `Fetch/GetMessage(msg_num)` | Fetches message by sequence number |
+| `GetMessageByUID(uid)` | Fetches message by UID |
+| `Delete/Dele(msg_num)` | Marks message deleted |
+| `DeleteAll()` | Marks all selected messages deleted |
+| `Expunge()` | Permanently removes deleted messages |
+| `Logout/Close()` | Closes connection |
+
+## Runtime Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `ASP_PY_LOG` | Enables request log output from built-in server |
+| `ASP_PY_TRACE_REQUEST` | Enables verbose request/body trace logging |
+| `ASP_PY_REQ_MEM_MAX` | Max in-memory request body bytes before temp-file buffering |
+| `ASP_PY_ADO_ROOT` | Sandbox root for `ADODB.Stream` filesystem operations |
+| `ASP_PY_FSO_ROOT` | Sandbox root for `Scripting.FileSystemObject` |
+| `ASP_PY_HTTP_MAX_BYTES` | Max response bytes for MSXML HTTP requests |
+| `ASP_PY_HTTP_ALLOW_HOSTS` | Comma-separated HTTP host allowlist for MSXML |
+| `ASP_PY_ALLOW_LOCALHOST` | Allows MSXML HTTP access to localhost |
+| `ASP_PY_ALLOW_PRIVATE_NETS` | Allows MSXML HTTP access to private subnets |
+| `ASP_PY_XML_ALLOW_LOCAL` | Allows DOMDocument local file loading |
+| `ASP_PY_CDO_DISABLE_SEND` | Disables SMTP send in `CDO.Message` |
+| `ASP_PY_CDO_ALLOW_OUTSIDE_DOCROOT` | Allows CDO attachments outside docroot |
+
+## VBScript Compatibility Notes
+
+- `UBound/LBound`: follow VBScript-like array allocation rules; uninitialized/invalid-array usage raises runtime errors.
+- `VBScript.RegExp.Replace`: supports VB-style replacement tokens (`$1`, `$&`, ``$` ``, `$'`, `$$`).
+- `Request.Form`: parsed for `POST` only; non-POST bodies are available via `Request.BinaryRead`.
+- Date/number formatting and script-engine metadata helpers are implemented for compatibility and may differ from IIS in edge locale cases.
+
+## Compatibility Matrix
+
+| Subsystem | Level | Notes |
+|-----------|-------|-------|
+| Core VBScript built-ins | Near | Broad coverage for common Classic ASP apps; edge coercion/locale behaviors can differ |
+| Date/time and numeric formatting | Partial | Compatibility-oriented; locale-specific IIS parity not guaranteed |
+| Request/Response/Server/Application/Session | Near | Classic object model implemented; some operational semantics differ from IIS hosting internals |
+| `VBScript.RegExp` | Near | Common API and VB-style replacement tokens supported |
+| `Scripting.Dictionary` | Near | Core collection behavior supported; COM-level quirks may differ |
+| `Scripting.FileSystemObject` / `ADODB.Stream` | Partial | Supported in sandboxed model (docroot/root-constrained) |
+| `ADODB.Connection/Recordset/Command` | Partial | Provider support is runtime-dependent; ADO surface is compatibility-oriented |
+| Database providers | Partial | SQLite, Access, Excel(read-only), generic ODBC, PostgreSQL via ODBC |
+| MSXML HTTP/DOM shims | Partial | Security-guarded and stdlib-focused; not full MSXML COM parity |
+| `CDO.Message` | Partial | Practical SMTP/pickup subset; not complete CDOSYS feature parity |
+| POP3/IMAP shims | Partial | Legacy-friendly subset for mailbox workflows |
 
 ---
 
@@ -754,3 +913,20 @@ Sub Session_OnStart
 End Sub
 </script>
 ```
+
+---
+
+# Running ASP4
+
+Start the built-in server:
+
+```bash
+python -m ASP4.server [host] [port] [docroot]
+```
+
+Example:
+```bash
+python -m ASP4.server 0.0.0.0 8080 www
+```
+
+The server will serve both static files and .asp pages from the specified document root.
