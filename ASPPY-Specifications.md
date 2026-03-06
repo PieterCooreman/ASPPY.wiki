@@ -1,8 +1,8 @@
-ASP4 is a Python-based runtime that executes Classic ASP (VBScript) pages. It provides compatibility with most VBScript built-in functions, the Classic ASP object model (Request, Response, Session, Application, Server), and various COM components commonly used in legacy ASP applications.
+ASPPY is a Python-based runtime that executes Classic ASP (VBScript) pages. It provides compatibility with most VBScript built-in functions, the Classic ASP object model (Request, Response, Session, Application, Server), and various COM components commonly used in legacy ASP applications.
 
 ## Platform Support
 
-ASP4 works on:
+ASPPY works on:
 - Windows
 - Linux
 - macOS
@@ -27,7 +27,7 @@ The following Python libraries are required:
 
 Compatibility notes for built-ins:
 
-- ASP4 targets practical Classic ASP/VBScript compatibility, but does not guarantee byte-for-byte parity with IIS VBScript for every edge case.
+- ASPPY targets practical Classic ASP/VBScript compatibility, but does not guarantee byte-for-byte parity with IIS VBScript for every edge case.
 - The function lists below describe the exposed runtime surface; behavior can still differ in locale, coercion, error wording, and edge conditions.
 - Functions implemented through compatibility shims/stubs (for example formatting/script-engine helpers) are intended for app portability, not strict engine emulation.
 - SQL/dialect translation is intentionally out of scope; database commands are executed as provided by the script and underlying provider/driver.
@@ -245,12 +245,12 @@ Note: type/coercion semantics generally follow VBScript, but may differ in edge 
 |----------|-------------|
 | `ScriptTimeout` | Gets/sets script timeout in seconds |
 
-### Extension Methods (ASP4-specific)
+### Extension Methods (ASPPY-specific)
 
 | Method | Description |
 |--------|-------------|
-| `ASP4ListAspPages()` | Lists all .asp pages under docroot |
-| `ASP4Run(virtual_path)` | Runs another ASP page and captures output |
+| `ASPPYListAspPages()` | Lists all .asp pages under docroot |
+| `ASPPYRun(virtual_path)` | Runs another ASP page and captures output |
 
 ### Supported `Server.CreateObject` ProgIDs
 
@@ -261,7 +261,7 @@ Note: type/coercion semantics generally follow VBScript, but may differ in edge 
 - `MSXML2.ServerXMLHTTP`, `MSXML2.XMLHTTP`, `MSXML2.DOMDocument` (incl. `.3.0`/`.6.0` aliases)
 - `Microsoft.XMLDOM`, `MSXML.DOMDocument`
 - `CDO.Message`, `CDOSYS.Message`
-- `ASP4.POP3`, `ASPPY.POP3`, `ASP4.IMAP`, `ASPPY.IMAP`
+- `ASPPY.POP3`, `ASPPY.POP3`, `ASPPY.IMAP`, `ASPPY.IMAP`
 
 ---
 
@@ -287,7 +287,7 @@ Note: type/coercion semantics generally follow VBScript, but may differ in edge 
 
 ### HTTP methods and body parsing
 
-- ASP4 passes through HTTP methods to ASP pages without a verb allow-list.
+- ASPPY passes through HTTP methods to ASP pages without a verb allow-list.
 - `Request.ServerVariables("REQUEST_METHOD")` returns the incoming verb string (for example: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `OPTIONS`).
 - `Request.Form` is parsed for `POST` with supported form encodings (`application/x-www-form-urlencoded`, `multipart/form-data`).
 - For non-`POST` bodies (`PUT`, `DELETE`, `PATCH`, etc.), read raw bytes via `Request.BinaryRead(...)`; `Request.Form` remains empty.
@@ -415,19 +415,19 @@ Response.Write Request.Files.Count
 
 ---
 
-# ASP4 Extended Objects
+# ASPPY Extended Objects
 
-## ASP4 Object
+## ASPPY Object
 
-The ASP4 object provides additional functionality beyond classic ASP.
+The ASPPY object provides additional functionality beyond classic ASP.
 
-It is available as global `ASP4` in script scope.
+It is available as global `ASPPY` in script scope.
 
 ### JSON
 
 ```vbscript
-ASP4.JSON.Encode(value[, pretty])  ' Returns JSON string
-ASP4.JSON.Decode(json_string)      ' Returns VBScript value
+ASPPY.JSON.Encode(value[, pretty])  ' Returns JSON string
+ASPPY.JSON.Decode(json_string)      ' Returns VBScript value
 ```
 
 Note: member access is case-insensitive in VBScript; runtime members are exposed as `json`, `zip`, `image`, `crypto`, `pdf`.
@@ -435,28 +435,28 @@ Note: member access is case-insensitive in VBScript; runtime members are exposed
 ### ZIP
 
 ```vbscript
-ASP4.Zip.Zip(path[, out_path])     ' Creates a ZIP file
-ASP4.Zip.Unzip(zip_path, dest_folder[, overwrite])  ' Extracts a ZIP file
+ASPPY.Zip.Zip(path[, out_path])     ' Creates a ZIP file
+ASPPY.Zip.Unzip(zip_path, dest_folder[, overwrite])  ' Extracts a ZIP file
 ```
 
 ### Image (Pillow)
 
 ```vbscript
-ASP4.Image.open(path)               ' Opens an image file
-ASP4.Image.new(mode, size, color)    ' Creates a new image
-ASP4.Image.merge(mode, bands)       ' Merges image bands
-ASP4.Image.blend(img1, img2, alpha) ' Blends two images
-ASP4.Image.composite(img1, img2, mask) ' Creates composite
+ASPPY.Image.open(path)               ' Opens an image file
+ASPPY.Image.new(mode, size, color)    ' Creates a new image
+ASPPY.Image.merge(mode, bands)       ' Merges image bands
+ASPPY.Image.blend(img1, img2, alpha) ' Blends two images
+ASPPY.Image.composite(img1, img2, mask) ' Creates composite
 
-ASP4.ImageDraw.Draw(img)            ' Creates a draw object
-ASP4.ImageFilter.BLUR               ' Blur filter constant
-ASP4.ImageFilter.CONTOUR            ' Contour filter
-ASP4.ImageFilter.EDGE_ENHANCE       ' Edge enhancement
-ASP4.ImageFilter.SHARPEN            ' Sharpen filter
-ASP4.ImageFilter.GaussianBlur(radius) ' Gaussian blur
+ASPPY.ImageDraw.Draw(img)            ' Creates a draw object
+ASPPY.ImageFilter.BLUR               ' Blur filter constant
+ASPPY.ImageFilter.CONTOUR            ' Contour filter
+ASPPY.ImageFilter.EDGE_ENHANCE       ' Edge enhancement
+ASPPY.ImageFilter.SHARPEN            ' Sharpen filter
+ASPPY.ImageFilter.GaussianBlur(radius) ' Gaussian blur
 
-ASP4.ImageEnhance.Brightness(img)   ' Brightness enhancer
-ASP4.ImageEnhance.Contrast(img)     ' Contrast enhancer
+ASPPY.ImageEnhance.Brightness(img)   ' Brightness enhancer
+ASPPY.ImageEnhance.Contrast(img)     ' Contrast enhancer
 ```
 
 #### ImageInstance Properties/Methods
@@ -483,7 +483,7 @@ ASP4.ImageEnhance.Contrast(img)     ' Contrast enhancer
 ### PDF (FPDF)
 
 ```vbscript
-Set pdf = ASP4.Pdf.New([orientation[, unit[, format]]])
+Set pdf = ASPPY.Pdf.New([orientation[, unit[, format]]])
 ```
 
 #### PdfDoc Methods
@@ -510,8 +510,8 @@ Set pdf = ASP4.Pdf.New([orientation[, unit[, format]]])
 ### Crypto (bcrypt)
 
 ```vbscript
-ASP4.Crypto.Hash(password[, rounds])    ' Hashes a password (rounds 4-31, default 12)
-ASP4.Crypto.Verify(password, hashed)     ' Verifies password against hash
+ASPPY.Crypto.Hash(password[, rounds])    ' Hashes a password (rounds 4-31, default 12)
+ASPPY.Crypto.Verify(password, hashed)     ' Verifies password against hash
 ```
 
 ---
@@ -647,11 +647,11 @@ Set conn = Server.CreateObject("ADODB.Connection")
 Connection string notes:
 
 - Execution support is currently SQLite (`sqlite3`), Access (`pyodbc` + Access ODBC driver), Excel (`pyodbc` + Excel ODBC driver), and generic ODBC (`pyodbc`) in this runtime.
-- ASP4 now parses and classifies common legacy ADO connection string families (Access, SQL Server, ODBC, MySQL, Oracle, PostgreSQL) so unsupported providers fail with explicit migration guidance instead of generic errors.
+- ASPPY now parses and classifies common legacy ADO connection string families (Access, SQL Server, ODBC, MySQL, Oracle, PostgreSQL) so unsupported providers fail with explicit migration guidance instead of generic errors.
 - For SQLite, use `Provider=SQLite;Data Source=<path>` (or `Provider=SQLite;Database=<path>`), or a bare file path.
 - For Access, use legacy Access-style strings (`Provider=Microsoft.Jet.OLEDB.4.0` / `Provider=Microsoft.ACE.OLEDB.12.0`) with `Data Source=<path to .mdb/.accdb>`.
 - For Excel, use legacy Excel-style strings (for example `Provider=Microsoft.ACE.OLEDB.12.0;Data Source=<path>;Extended Properties="Excel 12.0 Xml;HDR=YES;IMEX=1";`).
-- Excel support is currently read-only in ASP4 (`SELECT` queries only).
+- Excel support is currently read-only in ASPPY (`SELECT` queries only).
 - For ODBC, use `DSN=...;Uid=...;Pwd=...;` or `Driver={...};Server=...;Database=...;Uid=...;Pwd=...;`.
 - PostgreSQL is supported via ODBC (`Provider=PostgreSQL;Server=...;Database=...;User Id=...;Password=...;Port=5432;`) or explicit `Driver={PostgreSQL ...}` / `DSN=...`.
 - SQL dialect translation is not performed; application SQL is executed as-is by the selected provider/driver.
@@ -810,10 +810,10 @@ Set msg = Server.CreateObject("CDO.Message")
 | `AddAttachment(url)` | Adds attachment |
 | `Send()` | Sends the message |
 
-## ASP4.POP3
+## ASPPY.POP3
 
 ```vbscript
-Set pop = Server.CreateObject("ASP4.POP3")
+Set pop = Server.CreateObject("ASPPY.POP3")
 ```
 
 | Method | Description |
@@ -828,10 +828,10 @@ Set pop = Server.CreateObject("ASP4.POP3")
 | `DeleteAll()` | Marks all for deletion |
 | `Quit/Close()` | Closes connection |
 
-## ASP4.IMAP
+## ASPPY.IMAP
 
 ```vbscript
-Set imap = Server.CreateObject("ASP4.IMAP")
+Set imap = Server.CreateObject("ASPPY.IMAP")
 ```
 
 | Method | Description |
@@ -892,7 +892,7 @@ Set imap = Server.CreateObject("ASP4.IMAP")
 
 # Global.asa Support
 
-ASP4 supports the Global.asa file with the following events:
+ASPPY supports the Global.asa file with the following events:
 
 - `Application_OnStart`
 - `Application_OnEnd`
@@ -914,17 +914,17 @@ End Sub
 
 ---
 
-# Running ASP4
+# Running ASPPY
 
 Start the built-in server:
 
 ```bash
-python -m ASP4.server [host] [port] [docroot]
+python -m ASPPY.server [host] [port] [docroot]
 ```
 
 Example:
 ```bash
-python -m ASP4.server 0.0.0.0 8080 www
+python -m ASPPY.server 0.0.0.0 8080 www
 ```
 
 The server will serve both static files and .asp pages from the specified document root.
