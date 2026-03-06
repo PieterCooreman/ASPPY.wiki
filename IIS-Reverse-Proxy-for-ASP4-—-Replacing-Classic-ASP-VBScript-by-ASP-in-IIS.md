@@ -4,7 +4,7 @@
 
 This `web.config` makes IIS act as a **reverse proxy**: all incoming HTTP traffic to your IIS website is silently forwarded to **ASP4**, running as a service on `localhost:8080`. The client never sees port 8080 — to the outside world, IIS remains the web server, just as it did with Classic ASP.
 
-This setup is the recommended way to run ASP4 as a drop-in replacement for Classic ASP/VBScript pages, without changing any URLs or client-facing behaviour.
+This setup is the easiest (no the only) way to run ASP4 as a drop-in replacement for Classic ASP/VBScript pages, without changing any URLs or client-facing behaviour.
 
 ```xml
 <configuration>
