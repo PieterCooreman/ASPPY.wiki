@@ -48,7 +48,7 @@ For many businesses, rewriting these applications from scratch in a modern langu
 
 ASP4 is a self-contained Classic ASP execution engine that runs **independently of the Windows VBScript component**. It bundles its own VBScript interpreter, meaning it does not depend on Windows to provide `vbscript.dll`.
 
-Crucially, ASP4 is **built entirely in Python**. Python runs on Windows, Linux, and macOS — which means ASP4 does too. This is a fundamental architectural decision that makes ASP4 truly platform-independent. A Classic ASP application can now be hosted on a Linux VPS, a macOS development machine, or a Windows Server, without any changes to the ASP code itself.
+Crucially, ASP4 is **built entirely in Python**. Python runs on Windows, Linux, and macOS — which means ASP4 does too. This is a fundamental architectural decision that makes ASP4 truly platform-independent. A Classic ASP application can now be hosted on a Linux VPS, a macOS development machine, or a Windows Server, without any changes to the ASP code itself. Linux typically runs Python 10–30% faster than Windows, increasing the performance advantage of ASP4 over Classic ASP/VBScript on IIS.
 
 This means:
 
