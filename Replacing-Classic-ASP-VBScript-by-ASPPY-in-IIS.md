@@ -1,8 +1,8 @@
 ## What It Does
 
-This `web.config` makes IIS act as a **reverse proxy**: all incoming HTTP traffic to your IIS website is silently forwarded to **ASP4**, running as a service on `localhost:8080`. The client never sees port 8080 — to the outside world, IIS remains the web server, just as it did with Classic ASP.
+This `web.config` makes IIS act as a **reverse proxy**: all incoming HTTP traffic to your IIS website is silently forwarded to **ASPPY**, running as a service on `localhost:8080`. The client never sees port 8080 — to the outside world, IIS remains the web server, just as it did with Classic ASP.
 
-This setup is the easiest (no the only) way to run ASP4 as a drop-in replacement for Classic ASP/VBScript pages, without changing any URLs or client-facing behaviour.
+This setup is the easiest (no the only) way to run ASPPY as a drop-in replacement for Classic ASP/VBScript pages, without changing any URLs or client-facing behaviour.
 
 ```xml
 <configuration>
@@ -10,7 +10,7 @@ This setup is the easiest (no the only) way to run ASP4 as a drop-in replacement
     <httpErrors existingResponse="PassThrough" />
     <rewrite>
       <rules>
-        <rule name="ReverseProxyToASP4" stopProcessing="true">
+        <rule name="ReverseProxyToASPPY" stopProcessing="true">
           <match url=".*" />
           <action type="Rewrite" url="http://localhost:8080/{R:0}" />
         </rule>
@@ -25,7 +25,7 @@ This setup is the easiest (no the only) way to run ASP4 as a drop-in replacement
 ## Line-by-Line Explanation
 
 ### `<httpErrors existingResponse="PassThrough" />`
-By default, IIS intercepts HTTP error responses (404, 500, etc.) and replaces them with its own error pages. `PassThrough` disables this — whatever ASP4 returns is sent directly to the client, errors included. This is important so that ASP4's own error handling reaches the browser unmodified.
+By default, IIS intercepts HTTP error responses (404, 500, etc.) and replaces them with its own error pages. `PassThrough` disables this — whatever ASPPY returns is sent directly to the client, errors included. This is important so that ASPPY's own error handling reaches the browser unmodified.
 
 ### `<match url=".*" />`
 A regular expression that matches **every** incoming request URL, without exception. All `.asp` pages, static assets, and any other requests are captured by this rule.
@@ -34,9 +34,9 @@ A regular expression that matches **every** incoming request URL, without except
 Once this rule matches (which it always will), IIS stops evaluating any further rewrite rules. Prevents unintended rule conflicts.
 
 ### `<action type="Rewrite" url="http://localhost:8080/{R:0}" />`
-Rewrites the request to ASP4 on `localhost:8080`, appending the original URL path via `{R:0}` (the full matched string). For example:
+Rewrites the request to ASPPY on `localhost:8080`, appending the original URL path via `{R:0}` (the full matched string). For example:
 
-| Incoming request | Forwarded to ASP4 |
+| Incoming request | Forwarded to ASPPY |
 |---|---|
 | `/` | `http://localhost:8080/` |
 | `/default.asp` | `http://localhost:8080/default.asp` |
@@ -54,7 +54,7 @@ Provides the `<rewrite>` configuration section in `web.config`. Without it, IIS 
 - Download: [IIS URL Rewrite](https://www.iis.net/downloads/microsoft/url-rewrite)
 
 ### 2. Application Request Routing — ARR *(required)*
-Enables IIS to forward HTTP requests to ASP4 on port 8080. The URL Rewrite module alone can rewrite URLs internally, but cannot proxy requests over HTTP to another process.
+Enables IIS to forward HTTP requests to ASPPY on port 8080. The URL Rewrite module alone can rewrite URLs internally, but cannot proxy requests over HTTP to another process.
 
 - Download: [IIS Application Request Routing](https://www.iis.net/downloads/microsoft/application-request-routing)
 
@@ -62,8 +62,8 @@ Enables IIS to forward HTTP requests to ASP4 on port 8080. The URL Rewrite modul
 > *IIS Manager → Server node → Application Request Routing Cache → Server Proxy Settings → Enable proxy → Apply*  
 > This is a one-time step per server. Without it, rewrite rules that forward to `http://localhost:port` will silently fail with a 404.
 
-### 3. ASP4 running on port 8080 *(required)*
-The ASP4 service must be running and listening on `localhost:8080` before any requests will be handled. IIS will return a 502 Bad Gateway if ASP4 is not running.
+### 3. ASPPY running on port 8080 *(required)*
+The ASPPY service must be running and listening on `localhost:8080` before any requests will be handled. IIS will return a 502 Bad Gateway if ASPPY is not running.
 
 ---
 
@@ -76,8 +76,8 @@ This `web.config` only affects the **site it belongs to**. Enabling ARR proxy at
 ## Traffic Flow
 
 ```
-Browser → IIS :80/:443 → ASP4 on localhost:8080
+Browser → IIS :80/:443 → ASPPY on localhost:8080
                       ← response returned to browser
 ```
 
-IIS handles SSL termination, logging, and connection management. ASP4 receives plain HTTP requests on port 8080 and returns responses exactly as Classic ASP did — the transition is transparent to the client.
+IIS handles SSL termination, logging, and connection management. ASPPY receives plain HTTP requests on port 8080 and returns responses exactly as Classic ASP did — the transition is transparent to the client.
