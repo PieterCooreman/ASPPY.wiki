@@ -145,11 +145,11 @@ Enables IIS to proxy HTTP requests to ASPPY on port 8080.
 
 > **Important:** After installing ARR, enable the proxy at the **server level** in IIS Manager:  
 > *IIS Manager → Server node → Application Request Routing Cache → Server Proxy Settings → Enable proxy → Apply*  
-> This is a one-time step per server. Without it, the rewrite action targeting `http://localhost:8080` will silently fail.
+> This is a one-time step per server. Without it, the rewrite action targeting `http://localhost:{port}` will silently fail.
 
-### 3. ASPPY running on port 8080 *(required)*
+### 3. ASPPY running and listening *(required)*
 
-ASPPY must be running and listening on `localhost:8080`. If ASPPY is not running, `.asp` requests and directory requests return a **502 Bad Gateway**. All other requests continue to work normally.
+ASPPY must be running and listening on the port configured in your `web.config` (in this example `localhost:8080`, but any available port will work — just update the rewrite action URL accordingly). If ASPPY is not running, `.asp` requests and directory requests return a **502 Bad Gateway**. All other requests continue to work normally.
 
 ---
 
