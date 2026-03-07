@@ -1,2 +1,1 @@
----
 © Pieter Cooreman · [ASPPY](https://github.com/PieterCooreman/ASPPY) is an open-source Classic ASP/VBScript runtime for Python · [Home](Home) · [Issues](https://github.com/PieterCooreman/ASPPY/issues)
