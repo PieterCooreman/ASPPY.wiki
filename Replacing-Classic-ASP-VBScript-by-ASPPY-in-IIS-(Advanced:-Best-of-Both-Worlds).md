@@ -19,9 +19,6 @@ Everything else is served by IIS natively, exactly as it would be on any standar
   <system.webServer>
     <handlers>
       <remove name="ASPClassic" />
-      <add name="php-8.3.11" path="*.php" verb="*" modules="FastCgiModule"
-           scriptProcessor="C:\Program Files\PHP\v8311blank\php-cgi.exe"
-           resourceType="Either" requireAccess="Script" />
     </handlers>
     <httpErrors existingResponse="PassThrough" />
     <rewrite>
@@ -39,8 +36,6 @@ Everything else is served by IIS natively, exactly as it would be on any standar
 </configuration>
 ```
 
-> **Note:** The PHP handler line is optional. Include it only if you have PHP installed and want IIS to run PHP pages. If you don't use PHP, remove the `<add name="php-8.3.11" .../>` line entirely. The `<remove name="ASPClassic" />` line is always required.
-
 ---
 
 ## Line-by-Line Explanation
@@ -48,10 +43,6 @@ Everything else is served by IIS natively, exactly as it would be on any standar
 ### `<remove name="ASPClassic" />`
 
 Removes the built-in Classic ASP handler from IIS. Without this, IIS would intercept `.asp` files itself — either executing them via the old VBScript engine (if Classic ASP is installed) or throwing an error — before URL Rewrite ever gets a chance to forward them to ASPPY. This line is the key that makes the whole setup work.
-
-### `<add name="php-8.3.11" ... />` *(optional)*
-
-Registers PHP as a FastCGI handler for `.php` files. IIS will execute PHP pages natively via `php-cgi.exe`, with full performance and no involvement from ASPPY. Adjust the `name` and `scriptProcessor` path to match your PHP installation.
 
 ### `<httpErrors existingResponse="PassThrough" />`
 
@@ -90,7 +81,6 @@ Browser → IIS :80/:443
              │
              ├─ URL ends in .asp  → ASPPY :8080  → response → browser
              ├─ URL ends in /     → ASPPY :8080  → response → browser
-             ├─ URL ends in .php  → PHP FastCGI  → response → browser
              ├─ URL ends in .aspx → ASP.NET      → response → browser
              └─ Static file       → IIS (direct) → response → browser
 ```
@@ -109,19 +99,15 @@ IIS is a mature, production-grade web server with kernel-level caching for stati
 
 IIS has a powerful output cache that can cache the full HTTP response of any URL. In the Easy Way setup, IIS can't cache ASPPY's output because it doesn't process the response — it just proxies it. In this Advanced setup, static `.html` files served by IIS are automatically eligible for kernel-mode output caching. If you pre-render or generate static HTML files alongside your ASP pages, they will be served at maximum possible speed.
 
-### 3. PHP runs natively via FastCGI
-
-If your site has both Classic ASP and PHP pages, the Easy Way forces ASPPY to handle `.php` requests — which it will reject with a 403, since Python has no PHP runtime. In this setup, PHP is handled by IIS via FastCGI exactly as it would be on any standard IIS/PHP installation, with full performance and compatibility.
-
-### 4. ASP.NET pages work without any changes
+### 3. ASP.NET pages work without any changes
 
 ASPX pages and ASP.NET handlers are processed by IIS's ASP.NET pipeline as normal. Mixed environments with both Classic ASP and ASP.NET pages work out of the box — ASPPY handles `.asp`, ASP.NET handles `.aspx`, and neither gets in the other's way.
 
-### 5. ASPPY only does what it's designed to do
+### 4. ASPPY only does what it's designed to do
 
 ASPPY is a Classic ASP/VBScript runtime. In the Easy Way, it is also forced to serve JPEGs, CSS files, fonts, and anything else a browser might request. This adds unnecessary load to the Python process and can cause issues with MIME types, caching headers, range requests, and other HTTP features that IIS handles correctly by default. In this Advanced setup, ASPPY receives only `.asp` requests and directory lookups — exactly what it was built for.
 
-### 6. ASPPY downtime only affects ASP pages
+### 5. ASPPY downtime only affects ASP pages
 
 In the Easy Way, if ASPPY is not running, the entire site goes down — every request returns a 502 Bad Gateway. In this Advanced setup, if ASPPY stops, only `.asp` pages are affected. Static files, PHP pages, and ASPX pages continue to work normally. This is a meaningful resilience improvement for mixed sites.
 
@@ -134,7 +120,6 @@ In the Easy Way, if ASPPY is not running, the entire site goes down — every re
 | `.asp` requests | ASPPY | ASPPY |
 | Bare `/` directory requests | ASPPY | ASPPY |
 | Static files (HTML, CSS, JS, images) | ASPPY | **IIS (direct, cached)** |
-| PHP pages | ASPPY (403 error) | **IIS FastCGI** |
 | ASPX / ASP.NET pages | ASPPY | **IIS ASP.NET pipeline** |
 | ASPPY handles non-ASP file types | Yes | No |
 | Site survives ASPPY downtime | No | **Partially (non-ASP pages work)** |
@@ -165,10 +150,6 @@ Enables IIS to proxy HTTP requests to ASPPY on port 8080.
 ### 3. ASPPY running on port 8080 *(required)*
 
 ASPPY must be running and listening on `localhost:8080`. If ASPPY is not running, `.asp` requests and directory requests return a **502 Bad Gateway**. All other requests continue to work normally.
-
-### 4. PHP *(optional)*
-
-Required only if you want IIS to serve `.php` files. Install PHP for IIS and adjust the `scriptProcessor` path in the handler to match your installation.
 
 ---
 
