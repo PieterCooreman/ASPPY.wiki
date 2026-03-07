@@ -1,4 +1,4 @@
-# ASPPY Project Generator Prompt
+
 
 You are exploring a Classic ASP/VBScript → Python transpiler (ASPPY) located in `C:\ASPPY` (you have access to this folder and its subfolders). Your mission is to create a functional ASP web application using ASPPY.
 
