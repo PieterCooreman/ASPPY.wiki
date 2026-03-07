@@ -150,9 +150,3 @@ Enables IIS to proxy HTTP requests to ASPPY on port 8080.
 ### 3. ASPPY running and listening *(required)*
 
 ASPPY must be running and listening on the port configured in your `web.config` (in this example `localhost:8080`, but any available port will work — just update the rewrite action URL accordingly). If ASPPY is not running, `.asp` requests and directory requests return a **502 Bad Gateway**. All other requests continue to work normally.
-
----
-
-## Scope
-
-This `web.config` only affects the **site it belongs to**. Enabling ARR proxy at the server level is a global capability switch, but the actual forwarding behaviour is controlled entirely by per-site rewrite rules. Other IIS websites on the same server are completely unaffected.
