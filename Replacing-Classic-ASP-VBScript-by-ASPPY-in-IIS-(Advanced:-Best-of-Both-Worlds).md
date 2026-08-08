@@ -1,8 +1,7 @@
 ## What It Does
 
-This `web.config` gives you the best of both worlds: **ASPPY handles all dynamic requests** — `.asp` pages and extensionless/MVC-style routes alike — while **IIS handles static files** (HTML, CSS, JS, images, fonts, etc.) directly, at full IIS speed.
+This `web.config` gives you the best of both worlds: **ASPPY handles all dynamic requests** — `.asp` pages and extensionless/MVC-style routes alike — while **IIS handles static files** (HTML, CSS, JS, images, fonts, etc.) directly, at full IIS speed. Instead of trying to list every URL pattern that *should* go to ASPPY, this setup lists the file extensions that should **stay with IIS**, and sends everything else — including bare directory requests, extensionless routes like `/login` or `/dashboard`, and `.asp` pages — to ASPPY. 
 
-Instead of trying to list every URL pattern that *should* go to ASPPY, this setup lists the file extensions that should **stay with IIS**, and sends everything else — including bare directory requests, extensionless routes like `/login` or `/dashboard`, and `.asp` pages — to ASPPY. 
 ---
 
 ## The `web.config`
