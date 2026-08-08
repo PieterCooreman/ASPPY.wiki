@@ -65,7 +65,3 @@ Then browse to `http://localhost:8080/` — your `.asp` pages are already runnin
 - [ASPPY Specifications](https://github.com/PieterCooreman/ASPPY/wiki/ASPPY-Specifications) — what's implemented, what's compatible, what's new
 - [Replacing Classic ASP in IIS — Easy Way](https://github.com/PieterCooreman/ASPPY/wiki/Replacing-Classic-ASP-VBScript-by-ASPPY-in-IIS-%E2%80%90-Easy-way) and [Best of Both Worlds](https://github.com/PieterCooreman/ASPPY/wiki/Replacing-Classic-ASP-VBScript-by-ASPPY-in-IIS-%E2%80%90-Best-of-Both-Worlds) — drop ASPPY into an existing IIS setup
 - [ASPPY React: Single-File SPA](https://github.com/PieterCooreman/ASPPY/wiki/ASPPY---React:-Single%E2%80%90File-SPA) — building modern frontends on top of it
-
----
-
-© Pieter Cooreman · [ASPPY](https://github.com/PieterCooreman/ASPPY) is an open-source Classic ASP/VBScript runtime for Python · [Issues](https://github.com/PieterCooreman/ASPPY/issues)
